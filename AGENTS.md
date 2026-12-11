@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project architecture
+- Keep tool prompts and input schemas in `src/lib/tool-contracts.ts`; both generation endpoints share `ai.server.ts` so validation and recovery stay consistent.
+- The app interface initiates same-origin AI requests through `/api/generate` and `/api/chat`; model selection and all Gateway calls remain server-only.
+- Consume native Responses events server-side and adapt them into NDJSON text/status/done/error frames; never automatically replay generation or attach a deadline.
+- Chat uses one browser-saved UIMessage conversation; restore only after hydration and write after streaming completes to avoid overwriting saved history.
+- Shared app navigation lives in AppShell around the root Outlet; semantic color tokens and layout styles live in styles.css for consistent tool screens.
+- URL research accepts only public HTTPS pages, validates DNS and redirects, and bounds downloaded source size; unreadable sources ask for pasted text instead.
